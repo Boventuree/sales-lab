@@ -41,9 +41,9 @@ $('days').onchange=$('source').onchange=render;
 function csv(){return ['Simulation,Order,Date,Product,Channel,INR',...items.map(r=>['TEST',r.id,date(r.d)+' 2026',products[r.v],names[r.c],r.v].join(','))].join('\r\n')}
 $('download').onclick=()=>{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));link.download='sample-orders.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)};
 async function load(){
-const local=location.protocol==='file:';
+const file=location.protocol==='file:',local=file||!['localhost','127.0.0.1'].includes(location.hostname);
 rows=local?JSON.parse($('sample').textContent):await (await fetch('/api/orders')).json();
-$('status').textContent=(local?'Offline preview':'Local API · /api/orders')+' · Synthetic data only · No store connected';render()
+$('status').textContent=(file?'Offline preview':local?'Online preview':'Local API · /api/orders')+' · Synthetic data only · No store connected';render()
 }
 load().catch(()=>{$('status').textContent='Sample orders unavailable. Restart the local server or open index.html directly.'})
 </script></html>
